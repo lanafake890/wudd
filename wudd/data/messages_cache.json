@@ -1,0 +1,17 @@
+[
+  {
+    "id": 2,
+    "likes": [],
+    "text": "HAPPY BIRTHDAY WIDAD!",
+    "time": "2026-04-22 00:00:03"
+  },
+  {
+    "id": 1,
+    "likes": [
+      "widad Alsulaiman",
+      "LANA8"
+    ],
+    "text": "Welcome>",
+    "time": "2026-04-21 10:35:17"
+  }
+]

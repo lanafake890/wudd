@@ -1,0 +1,32 @@
+<MainWidget>:
+    orientation: "vertical"
+    padding: 20
+    spacing: 15
+
+    ScrollView:
+        size_hint_y: 0.9
+        do_scroll_x: False
+        do_scroll_y: True
+
+        BoxLayout:
+            id: messages_box
+            orientation: "vertical"
+            size_hint_y: None
+            height: self.minimum_height
+            spacing: 15
+
+    # زر الريفريش تحت يمين الشاشة
+    AnchorLayout:
+        anchor_x: "right"
+        anchor_y: "bottom"
+        size_hint_y: 0.1
+
+        Button:
+            text: "↻"
+            font_size: 32
+            size_hint: None, None
+            size: 70, 70
+            background_normal: ""
+            background_color: 0.15, 0.25, 0.40, 1
+            color: 1, 1, 1, 1
+            on_release: root.refresh_messages()

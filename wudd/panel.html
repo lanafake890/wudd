@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Control Panel</title>
+<style>
+body {
+    background: #0f1a2b;
+    color: white;
+    font-family: sans-serif;
+    text-align: center;
+    padding-top: 50px;
+}
+input {
+    padding: 12px;
+    width: 300px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+button {
+    padding: 12px 20px;
+    font-size: 18px;
+    margin-left: 10px;
+    background: #1e90ff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+button:hover {
+    background: #3aa0ff;
+}
+
+/* Messages container */
+#messages_box {
+    margin-top: 40px;
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: right;
+}
+
+/* Message card */
+.msg_card {
+    background: #16263d;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    font-size: 20px;
+    box-shadow: 0 0 10px #00000055;
+}
+
+/* Timestamp */
+.time {
+    font-size: 14px;
+    color: #9bb3d1;
+    margin-top: 5px;
+}
+
+/* Likes count */
+.likes_count {
+    font-size: 16px;
+    color: #ff6b81;
+    margin-top: 8px;
+}
+
+/* Likes names */
+.likes_names {
+    font-size: 14px;
+    color: #ffc0cb;
+}
+
+/* Users box */
+.user_card {
+    background: #16263d;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    font-size: 20px;
+    box-shadow: 0 0 10px #00000055;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.delete_btn {
+    background: #ff4d4d;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+.delete_btn:hover {
+    background: #ff3333;
+}
+</style>
+</head>
+<body>
+
+<h1>Control Panel</h1>
+
+<!-- Input + Send + Show Users -->
+<input id="msg" placeholder="Type a message">
+<button onclick="send()">Send</button>
+<button onclick="showUsers()">Show Users</button>
+
+<!-- Users list -->
+<div id="users_box" style="margin-top:40px; width:80%; margin-left:auto; margin-right:auto;"></div>
+
+<!-- Messages list -->
+<div id="messages_box"></div>
+
+<script>
+// Send message
+function send() {
+    let text = document.getElementById("msg").value;
+
+    fetch('/set_message', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: text})
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.status === "ok") {
+            document.getElementById("msg").value = "";
+            loadMessages();
+        } else {
+            alert("Message is empty");
+        }
+    });
+}
+
+// Show Users
+function showUsers() {
+    fetch('/get_users')
+    .then(r => r.json())
+    .then(data => {
+        let box = document.getElementById("users_box");
+        box.innerHTML = "";
+
+        if (data.users.length === 0) {
+            box.innerHTML = "<p>No users found</p>";
+            return;
+        }
+
+        data.users.forEach((username, index) => {
+            let div = document.createElement("div");
+            div.className = "user_card";
+
+            div.innerHTML = `
+                <span>${username}</span>
+                <button class="delete_btn" onclick="deleteUser(${index+1})">Delete</button>
+            `;
+
+            box.appendChild(div);
+        });
+    });
+}
+
+// Delete user
+function deleteUser(id) {
+    fetch('/delete_user', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: id})
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.status === "ok") {
+            showUsers();
+        }
+    });
+}
+
+// ⭐ Delete message
+function deleteMessage(id) {
+    fetch('/delete_message', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id: id})
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.status === "ok") {
+            loadMessages();
+        }
+    });
+}
+
+// Load messages
+function loadMessages() {
+    fetch('/get_messages')
+    .then(r => r.json())
+    .then(data => {
+        let box = document.getElementById("messages_box");
+        box.innerHTML = "";
+
+        data.messages.forEach(m => {
+
+            let likesCount = m.likes.length;
+            let likesNames = m.likes.length > 0
+                ? "Liked by: " + m.likes.join(", ")
+                : "Liked by: No one yet";
+
+            let div = document.createElement("div");
+            div.className = "msg_card";
+
+            div.innerHTML = `
+                <div>${m.text}</div>
+                <div class="time">${m.time}</div>
+
+                <div class="likes_count">❤️ ${likesCount} likes</div>
+                <div class="likes_names">${likesNames}</div>
+
+                <button class="delete_btn" onclick="deleteMessage(${m.id})">Delete</button>
+            `;
+
+            box.appendChild(div);
+        });
+    });
+}
+
+// Load messages on page load
+loadMessages();
+setInterval(loadMessages, 2000);
+</script>
+
+</body>
+</html>

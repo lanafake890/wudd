@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "875838254069",
+    "project_id": "wudd-224",
+    "storage_bucket": "wudd-224.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:875838254069:android:736c6040fd587b6d1dcebc",
+        "android_client_info": {
+          "package_name": "com.wudd.wudd"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzpqEiYcEDqy0KM3UywePJDdr6KndGIeo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
